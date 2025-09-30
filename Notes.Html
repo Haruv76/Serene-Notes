@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serene Notes - Calming Notepad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Dancing+Script:wght@400;500&family=Montserrat:wght@300;400;500&family=Open+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f9f5;
+            color: #5a4a42;
+            transition: all 0.3s ease;
+            overflow: hidden;sa
+            border: 1px solid #e8e0d9;
+        }
+        
+        .editor-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        
+        #editor {
+            min-height: 70vh;
+            padding: 20px;
+            outline: none;
+            line-height: 1.6;
+            overflow-y: auto;
+        }
+        
+        .toolbar {
+            background-color: #f1e9e1;
+            padding: 12px;
+            border-bottom: 1px solid #e8e0d9;
+        }
+        
+        .toolbar-btn {
+            background-color: #f8f1eb;
+            border: 1px solid #d8ccc0;
+            border-radius: 8px;
+            padding: 6px 12px;
+            margin: 0 3px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #5a4a42;
+        }
+        
+        .toolbar-btn:hover {
+            background-color: #e8e0d9;
+            transform: translateY(-1px);
+        }
+        
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 6px;
+            padding: 5px 0;
+        }
+        
+        .dropdown-content a {
+            color: black;
+            padding: 8px 16px;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .dropdown-content a:hover {
+            background-color: #e2e8f0;
+        }
+        
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        
+        .music-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            border-radius: 50px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+        
+        .fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            margin: 0;
+            border-radius: 0;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 50%;
+            border-radius: 8px;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .font-option {
+            padding: 8px;
+            cursor: pointer;
+        }
+        
+        .font-option:hover {
+            background-color: #e2e8f0;
+        }
+        
+        .font-roboto {
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        .font-dancing {
+            font-family: 'Dancing Script', cursive;
+        }
+        
+        .font-montserrat {
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .font-opensans {
+            font-family: 'Open Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="container mx-auto max-w-6xl">
+        <h1 class="text-4xl font-bold text-center mb-6 text-amber-800" style="font-family: 'Dancing Script', cursive;">Serene Notes</h1>
+        <p class="text-center text-amber-700 mb-8">A peaceful place for your thoughts</p>
+        
+        <div class="editor-container">
+            <div class="toolbar flex flex-wrap items-center">
+                <div class="dropdown mr-2">
+                    <button class="toolbar-btn"><i class="fas fa-file mr-1"></i> File</button>
+                    <div class="dropdown-content">
+                        <a href="#" id="new-file"><i class="fas fa-file mr-2"></i> New</a>
+                        <a href="#" id="open-file"><i class="fas fa-folder-open mr-2"></i> Open</a>
+                        <a href="#" id="save-file"><i class="fas fa-save mr-2"></i> Save</a>
+                        <a href="#" id="print-file"><i class="fas fa-print mr-2"></i> Print</a>
+                    </div>
+                </div>
+                
+                <div class="dropdown mr-2">
+                    <button class="toolbar-btn"><i class="fas fa-edit mr-1"></i> Edit</button>
+                    <div class="dropdown-content">
+                        <a href="#" id="undo-btn"><i class="fas fa-undo mr-2"></i> Undo</a>
+                        <a href="#" id="redo-btn"><i class="fas fa-redo mr-2"></i> Redo</a>
+                        <hr class="my-1">
+                        <a href="#" id="cut-btn"><i class="fas fa-cut mr-2"></i> Cut</a>
+                        <a href="#" id="copy-btn"><i class="fas fa-copy mr-2"></i> Copy</a>
+                        <a href="#" id="paste-btn"><i class="fas fa-paste mr-2"></i> Paste</a>
+                        <hr class="my-1">
+                        <a href="#" id="select-all-btn"><i class="fas fa-object-group mr-2"></i> Select All</a>
+                        <a href="#" id="find-replace-btn"><i class="fas fa-search mr-2"></i> Find & Replace</a>
+                    </div>
+                </div>
+                
+                <div class="dropdown mr-2">
+                    <button class="toolbar-btn"><i class="fas fa-font mr-1"></i> Font</button>
+                    <div class="dropdown-content">
+                        <div class="font-option" data-font="roboto">Roboto</div>
+                        <div class="font-option" data-font="dancing">Dancing Script</div>
+                        <div class="font-option" data-font="montserrat">Montserrat</div>
+                        <div class="font-option" data-font="opensans">Open Sans</div>
+                    </div>
+                </div>
+                
+                <div class="dropdown mr-2">
+                    <button class="toolbar-btn"><i class="fas fa-text-height mr-1"></i> Size</button>
+                    <div class="dropdown-content">
+                        <div class="font-option" data-size="12">12px</div>
+                        <div class="font-option" data-size="14">14px</div>
+                        <div class="font-option" data-size="16">16px</div>
+                        <div class="font-option" data-size="18">18px</div>
+                        <div class="font-option" data-size="20">20px</div>
+                        <div class="font-option" data-size="24">24px</div>
+                    </div>
+                </div>
+                
+                <button id="fullscreen-btn" class="toolbar-btn ml-auto"><i class="fas fa-expand mr-1"></i> Fullscreen</button>
+            </div>
+            
+            <div id="editor" contenteditable="true" class="font-roboto text-base">
+                Start typing here... Let your thoughts flow while enjoying the calming background music.
+            </div>
+        </div>
+    </div>
+    
+    <div id="find-replace-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 class="text-xl font-bold mb-4">Find & Replace</h2>
+            <div class="mb-4">
+                <label class="block text-gray-700 mb-2">Find:</label>
+                <input type="text" id="find-text" class="w-full p-2 border border-gray-300 rounded">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 mb-2">Replace with:</label>
+                <input type="text" id="replace-text" class="w-full p-2 border border-gray-300 rounded">
+            </div>
+            <div class="flex justify-end">
+                <button id="find-btn" class="bg-blue-500 text-white px-4 py-2 rounded mr-2">Find</button>
+                <button id="replace-btn" class="bg-green-500 text-white px-4 py-2 rounded mr-2">Replace</button>
+                <button id="replace-all-btn" class="bg-purple-500 text-white px-4 py-2 rounded">Replace All</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="file-open-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 class="text-xl font-bold mb-4">Open File</h2>
+            <div class="mb-4">
+                <label class="block text-gray-700 mb-2">Select a text file:</label>
+                <input type="file" id="file-input" accept=".txt" class="w-full p-2 border border-gray-300 rounded">
+            </div>
+            <div class="flex justify-end">
+                <button id="open-confirm-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Open</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const editor = document.getElementById('editor');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const editorContainer = document.querySelector('.editor-container');
+        const findReplaceModal = document.getElementById('find-replace-modal');
+        const findReplaceBtn = document.getElementById('find-replace-btn');
+        const closeModal = document.querySelectorAll('.close');
+        const findBtn = document.getElementById('find-btn');
+        const replaceBtn = document.getElementById('replace-btn');
+        const replaceAllBtn = document.getElementById('replace-all-btn');
+        const findText = document.getElementById('find-text');
+        const replaceText = document.getElementById('replace-text');
+        const fileOpenModal = document.getElementById('file-open-modal');
+        const openFileBtn = document.getElementById('open-file');
+        const fileInput = document.getElementById('file-input');
+        const openConfirmBtn = document.getElementById('open-confirm-btn');
+        const newFileBtn = document.getElementById('new-file');
+        const saveFileBtn = document.getElementById('save-file');
+        const printFileBtn = document.getElementById('print-file');
+        const undoBtn = document.getElementById('undo-btn');
+        const redoBtn = document.getElementById('redo-btn');
+        const cutBtn = document.getElementById('cut-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const pasteBtn = document.getElementById('paste-btn');
+        const selectAllBtn = document.getElementById('select-all-btn');
+        const fontOptions = document.querySelectorAll('.font-option[data-font]');
+        const sizeOptions = document.querySelectorAll('.font-option[data-size]');
+        
+        let isFullscreen = false;
+        let isMusicPlaying = false;
+        let undoStack = [];
+        let redoStack = [];
+        let currentContent = '';
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            saveState();
+            
+            editor.addEventListener('input', () => {
+                saveState();
+            });
+        });
+        
+        fullscreenBtn.addEventListener('click', () => {
+            if (!isFullscreen) {
+                editorContainer.classList.add('fullscreen');
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress mr-1"></i> Exit Fullscreen';
+                isFullscreen = true;
+            } else {
+                editorContainer.classList.remove('fullscreen');
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand mr-1"></i> Fullscreen';
+                isFullscreen = false;
+            }
+        });
+        
+        findReplaceBtn.addEventListener('click', () => {
+            findReplaceModal.style.display = 'block';
+        });
+        
+        closeModal.forEach(btn => {
+            btn.addEventListener('click', () => {
+                findReplaceModal.style.display = 'none';
+                fileOpenModal.style.display = 'none';
+            });
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === findReplaceModal) {
+                findReplaceModal.style.display = 'none';
+            }
+            if (e.target === fileOpenModal) {
+                fileOpenModal.style.display = 'none';
+            }
+        });
+        
+        findBtn.addEventListener('click', () => {
+            const text = findText.value;
+            if (text) {
+                const content = editor.innerHTML;
+                const index = content.indexOf(text);
+                if (index !== -1) {
+                    const highlighted = content.replace(new RegExp(text, 'g'), `<span style="background-color: yellow;">${text}</span>`);
+                    editor.innerHTML = highlighted;
+                    
+                    const span = editor.querySelector('span[style="background-color: yellow;"]');
+                    if (span) {
+                        span.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                } else {
+                    alert('Text not found');
+                }
+            }
+        });
+        
+        replaceBtn.addEventListener('click', () => {
+            const find = findText.value;
+            const replace = replaceText.value;
+            if (find) {
+                const content = editor.innerHTML;
+                if (content.includes(find)) {
+                    editor.innerHTML = content.replace(find, replace);
+                    saveState();
+                } else {
+                    alert('Text not found');
+                }
+            }
+        });
+        
+        replaceAllBtn.addEventListener('click', () => {
+            const find = findText.value;
+            const replace = replaceText.value;
+            if (find) {
+                const content = editor.innerHTML;
+                if (content.includes(find)) {
+                    editor.innerHTML = content.replace(new RegExp(find, 'g'), replace);
+                    saveState();
+                } else {
+                    alert('Text not found');
+                }
+            }
+        });
+        
+
+        openFileBtn.addEventListener('click', () => {
+            fileOpenModal.style.display = 'block';
+        });
+        
+        openConfirmBtn.addEventListener('click', () => {
+            const file = fileInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    editor.textContent = e.target.result;
+                    saveState();
+                    fileOpenModal.style.display = 'none';
+                };
+                reader.readAsText(file);
+            }
+        });
+        
+        newFileBtn.addEventListener('click', () => {
+            if (editor.textContent.trim() !== '' && !confirm('Are you sure you want to create a new file? Unsaved changes will be lost.')) {
+                return;
+            }
+            editor.textContent = '';
+            saveState();
+        });
+        
+        saveFileBtn.addEventListener('click', () => {
+            const content = editor.textContent;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'serene-notes.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+        
+        printFileBtn.addEventListener('click', () => {
+            window.print();
+        });
+        
+        undoBtn.addEventListener('click', () => {
+            if (undoStack.length > 1) {
+                redoStack.push(undoStack.pop());
+                currentContent = undoStack[undoStack.length - 1];
+                editor.innerHTML = currentContent;
+            }
+        });
+        
+        redoBtn.addEventListener('click', () => {
+            if (redoStack.length > 0) {
+                currentContent = redoStack.pop();
+                undoStack.push(currentContent);
+                editor.innerHTML = currentContent;
+            }
+        });
+        
+        cutBtn.addEventListener('click', () => {
+            document.execCommand('cut');
+            saveState();
+        });
+        
+        copyBtn.addEventListener('click', () => {
+            document.execCommand('copy');
+        });
+        
+        pasteBtn.addEventListener('click', () => {
+            document.execCommand('paste');
+            saveState();
+        });
+        
+        selectAllBtn.addEventListener('click', () => {
+            document.execCommand('selectAll', false, null);
+        });
+        
+        fontOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                const font = option.getAttribute('data-font');
+                editor.className = ''; 
+                editor.classList.add(`font-${font}`);
+                saveState();
+            });
+        });
+        
+        sizeOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                const size = option.getAttribute('data-size');
+                editor.style.fontSize = `${size}px`;
+                saveState();
+            });
+        });
+      
+        function saveState() {
+            currentContent = editor.innerHTML;
+            undoStack.push(currentContent);
+            redoStack = [];
+        }
+    </script>
+</body>
+</html>
